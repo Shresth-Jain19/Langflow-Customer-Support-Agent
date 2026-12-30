@@ -1,73 +1,74 @@
-# 💬 Langflow-Powered Customer Support Agent
+# 💬 Langflow Customer Support Agent
 
-This project demonstrates how to build a **context-aware customer support agent** using **Langflow** and **RAG (Retrieval-Augmented Generation)**. The agent answers user queries by retrieving relevant context from a custom documentation corpus, combining it with the power of LLMs (e.g., Gemini or OpenAI) for accurate and personalized responses.
+A customer support chat app built with **Langflow** and **Retrieval-Augmented Generation (RAG)**. A manager agent answers each question with help from two other agents: one for company FAQs and one for order lookups.
 
 ---
 
-## 🧠 Features
+## 🧠 How It Works
 
-- ✅ **Retrieval-Augmented Generation (RAG)**: Answers are grounded in real company documentation.
-- 🧩 **Langflow Integration**: Modular, visual agent workflow built using Langflow's drag-and-drop interface.
-- ⚡ **FastAPI Backend**: Lightweight API to interact with the chatbot pipeline.
-- 📄 **Document Indexing**: PDF ingestion, chunking, and embedding into a vector store.
-- 💡 **Prompt Engineering**: Designed prompts to guide the LLM for tone, relevance, and format.
+1. **Question**: the user types a message in a small Streamlit app (`main.py`), which sends it to the Langflow flow through the DataStax Langflow API.
+2. **ManagerAgent**: decides which agents to use as tools, then writes the final reply.
+3. **FAQ agent (RAG)**: retrieves the 4 closest chunks of the company FAQ from Astra DB and answers from them.
+4. **OrderLookupAgent**: looks up orders and the products in them from two Astra DB collections.
+
+To load the FAQ, the flow splits `Company_FAQ.pdf` into chunks of up to 1,000 characters and stores them in Astra DB, which creates the embeddings (Astra Vectorize).
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Langflow** – For LLM workflow orchestration  
-- **ChromaDB** – Lightweight vector store for document retrieval  
-- **OpenAI/Gemini APIs** – LLM for text generation  
-- **FastAPI** – Backend service to serve the agent  
-- **PyMuPDF / Unstructured** – PDF parsing and document preprocessing  
-- **Langchain** – RAG and embedding pipeline
+- **Langflow** (hosted on DataStax): the agent flow, exported in `Customer Support.json`
+- **Astra DB**: vector search for the FAQ, plus the order and product lookups
+- **OpenAI `gpt-4o-mini`**: the model behind all three agents
+- **Streamlit**: the chat page
+- **Python**, `requests`, `python-dotenv`
 
 ---
 
-## 🚀 How It Works
+## 📂 Files
 
-1. **Document Upload**: PDFs or text files containing support docs are parsed and chunked.
-2. **Embedding + Storage**: Text chunks are embedded and stored in ChromaDB.
-3. **Query Input**: User submits a question via the frontend or API.
-4. **Context Retrieval**: Top-k relevant chunks are retrieved from the vector DB.
-5. **LLM Generation**: Retrieved context is passed to the LLM with a formatted prompt.
-6. **Response Delivery**: Final answer is returned to the user via FastAPI.
+| File | Purpose |
+|---|---|
+| `Customer Support.json` | The Langflow flow, ready to import |
+| `main.py` | Streamlit page that calls the flow |
+| `prompts/` | Prompts for the three agents |
+| `Company_FAQ.pdf` | Sample FAQ for the RAG step |
+| `sample_orders.csv`, `sample_products.csv` | Sample data for order lookups |
 
 ---
 
-## 📦 Setup Instructions
+## 📦 Setup
+
+You need a DataStax account (Langflow and Astra DB) and an OpenAI API key.
 
 ```bash
-# Clone the repo
-git clone https://github.com/ShresthJn19/Langflow-Customer-Support-Agent.git
+git clone https://github.com/Shresth-Jain19/Langflow-Customer-Support-Agent.git
 cd Langflow-Customer-Support-Agent
 
-# (Optional) Set up a virtual environment
 python -m venv venv
-source venv/bin/activate  # or venv\Scripts\activate on Windows
+source venv/bin/activate  # venv\Scripts\activate on Windows
 
-# Install dependencies
 pip install -r requirements.txt
 ```
 
----
+1. In Astra DB, create three collections: `faq`, `orders` and `products`. Load the two sample CSV files into `orders` and `products`.
+2. Import `Customer Support.json` into Langflow. Add your OpenAI key and Astra DB details, upload `Company_FAQ.pdf`, and run the ingestion part of the flow once.
+3. In `main.py`, set `LANGFLOW_ID` to your own ID. The app calls the flow by its endpoint name, `customer`.
+4. Create a `.env` file with your Langflow application token:
+
+   ```
+   APP_TOKEN=your_token_here
+   ```
 
 ## 🧪 Run the App
+
 ```bash
-# Start the FastAPI server
-uvicorn main:app --reload
+streamlit run main.py
 ```
 
 ---
 
-## 📚 Example Use Case
+## ⚠️ Limitations
 
-**User:** “How can I reset my password if I forgot my security questions?”
-**Agent:** “You can reset your password by clicking on ‘Forgot Password’ and choosing ‘Verify via email’. If you do not have access to your email, contact support with your account ID.”
-
----
-
-## 🧩 Langflow UI
-
-A visual workflow is set up using Langflow for better debugging, prompt tweaking, and component-level control.
+- The data is a small sample: 5 orders, 8 products and one FAQ document.
+- Answers have not been formally evaluated.
