@@ -53,12 +53,14 @@ pip install -r requirements.txt
 
 1. In Astra DB, create three collections: `faq`, `orders` and `products`. Load the two sample CSV files into `orders` and `products`.
 2. Import `Customer Support.json` into Langflow. Add your OpenAI key and Astra DB details, upload `Company_FAQ.pdf`, and run the ingestion part of the flow once.
-3. In `main.py`, set `LANGFLOW_ID` to your own ID. The app calls the flow by its endpoint name, `customer`.
-4. Create a `.env` file with your Langflow application token:
+3. Create a `.env` file with your Langflow ID and application token. The app calls the flow by its endpoint name, `customer`.
 
    ```
+   LANGFLOW_ID=your_langflow_id
    APP_TOKEN=your_token_here
    ```
+
+---
 
 ## 🧪 Run the App
 
